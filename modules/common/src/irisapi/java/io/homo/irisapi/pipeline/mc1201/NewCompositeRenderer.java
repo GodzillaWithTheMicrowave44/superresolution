@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Super Resolution
  * Copyright (c) 2025-2026. 187J3X1-114514
  *
@@ -231,7 +231,7 @@ public class NewCompositeRenderer {
         Pass pass = superresolution$getPass(passIndex);
         Objects.requireNonNull(pass);
         handler.handle(
-                new CompositeRendererAccessorImpl(this), // 原 Mixin: (CompositeRenderer) (Object) this
+                new CompositeRendererAccessorImpl(this), // åŽŸ Mixin: (CompositeRenderer) (Object) this
                 pass,
                 getCompositePassType(pass)
         );
@@ -294,6 +294,7 @@ public class NewCompositeRenderer {
     }
 
     public void renderAll() {
+        System.out.println("SRD: renderAll phase=" + compositePass + " passes=" + passes.size());
         GLDebug.pushGroup(20 + compositePass.ordinal(), compositePass.name().toLowerCase(Locale.ROOT));
         RenderSystem.disableBlend();
 
@@ -310,9 +311,9 @@ public class NewCompositeRenderer {
 
             // =========== BeforeRender (mixin: onBeforeRender / onBeforeRenderA) ===========
             IrisCompositePassType passType = getCompositePassType(renderPass);
-            // 对于非 Common 类型（ComputeOnly 等），在 pushGroup 后立即触发 dispatchBefore
+            // å¯¹äºŽéž Common ç±»åž‹ï¼ˆComputeOnly ç­‰ï¼‰ï¼Œåœ¨ pushGroup åŽç«‹å³è§¦å‘ dispatchBefore
             if (passType != IrisCompositePassType.Common) {
-                // 对应 mixin: onBeforeRender
+                // å¯¹åº” mixin: onBeforeRender
                 superresolution$handlePassEvent(i, IrisRenderingPipelineHandler::onCompositePassDispatchBefore);
             }
 
@@ -334,7 +335,7 @@ public class NewCompositeRenderer {
 
             // =========== AfterRender (mixin: onAfterRender - ComputeOnly) ===========
             if (passType == IrisCompositePassType.ComputeOnly) {
-                // 对应 mixin: onAfterRender
+                // å¯¹åº” mixin: onAfterRender
                 superresolution$handlePassEvent(i, IrisRenderingPipelineHandler::onCompositePassDispatchAfter);
             }
 
@@ -343,7 +344,7 @@ public class NewCompositeRenderer {
 
                 // =========== PassEnd (mixin: onPassEnd - ComputeOnly) ===========
                 if (passType == IrisCompositePassType.ComputeOnly) {
-                    // 对应 mixin: onPassEnd
+                    // å¯¹åº” mixin: onPassEnd
                     superresolution$handlePassEvent(i, IrisRenderingPipelineHandler::onCompositePassEnd);
                 }
                 continue;
@@ -351,7 +352,7 @@ public class NewCompositeRenderer {
 
             // =========== BeforeRenderA (mixin: onBeforeRenderA - Common) ===========
             if (passType == IrisCompositePassType.Common) {
-                // 对应 mixin: onBeforeRenderA，在 renderQuad 之前
+                // å¯¹åº” mixin: onBeforeRenderAï¼Œåœ¨ renderQuad ä¹‹å‰
                 superresolution$handlePassEvent(i, IrisRenderingPipelineHandler::onCompositePassDispatchBefore);
             }
 
@@ -381,17 +382,17 @@ public class NewCompositeRenderer {
 
             BlendModeOverride.restore();
 
-            // =========== AfterRenderA (mixin: onAfterRenderA - 非 ComputeOnly) ===========
+            // =========== AfterRenderA (mixin: onAfterRenderA - éž ComputeOnly) ===========
             if (passType != IrisCompositePassType.ComputeOnly) {
-                // 对应 mixin: onAfterRenderA
+                // å¯¹åº” mixin: onAfterRenderA
                 superresolution$handlePassEvent(i, IrisRenderingPipelineHandler::onCompositePassDispatchAfter);
             }
 
             GLDebug.popGroup();
 
-            // =========== PassEndA (mixin: onPassEndA - 非 ComputeOnly) ===========
+            // =========== PassEndA (mixin: onPassEndA - éž ComputeOnly) ===========
             if (passType != IrisCompositePassType.ComputeOnly) {
-                // 对应 mixin: onPassEndA
+                // å¯¹åº” mixin: onPassEndA
                 superresolution$handlePassEvent(i, IrisRenderingPipelineHandler::onCompositePassEnd);
             }
         }

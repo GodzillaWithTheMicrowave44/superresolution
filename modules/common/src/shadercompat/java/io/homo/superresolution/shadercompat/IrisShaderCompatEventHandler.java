@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Super Resolution
  * Copyright (c) 2025-2026. 187J3X1-114514
  *
@@ -44,26 +44,34 @@ public class IrisShaderCompatEventHandler {
     }
 
     private static void onCompositeRendererRenderAfter(IrisCompositePassRenderingEvent.AfterPassRender event) {
+        org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] AFTER pass={}", event.getPassName());
         if (!IrisShaderCompatUtils.shouldApplySuperResolutionChanges()) {
+            org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] skip: shouldApply=false");
             return;
         }
         if (event.getCompositeRenderer() == null) {
+            org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] skip: renderer=null");
             return;
         }
         if (IrisShaderCompatUtils.getCurrentConfig().isEmpty()) {
+            org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] skip: config/profile empty");
             return;
         }
         SRShaderCompatData.WorldProfile config = IrisShaderCompatUtils.getCurrentConfig().get();
         if (!config.enabled || !config.upscale.enabled) {
+            org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] skip: config/upscale disabled");
             return;
         }
         if (Iris.getPipelineManager().getPipeline().isEmpty()) {
+            org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] skip: pipeline empty");
             return;
         }
         if (config.upscale.trigger.order != SRShaderCompatData.PipelineTrigger.Order.AFTER) {
+            org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] skip: order != AFTER");
             return;
         }
         String targetPassName = config.upscale.trigger.passName;
+        org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] trigger.target pass={}", targetPassName);
         String currentPassName = event.getPassName();
         if (!targetPassName.equals(currentPassName)) {
             return;
@@ -80,7 +88,8 @@ public class IrisShaderCompatEventHandler {
                                 )
                         ).isDestroyed()) {
                     if (Iris.getPipelineManager().getPipeline().isPresent()) {
-                        IrisShaderCompatUpscaleDispatcher.dispatchUpscale(event.getCompositeRenderer(), event.getCompositePass());
+                        org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] MATCH -> dispatchUpscale");
+            IrisShaderCompatUpscaleDispatcher.dispatchUpscale(event.getCompositeRenderer(), event.getCompositePass());
                     }
                 }
             }
@@ -90,26 +99,34 @@ public class IrisShaderCompatEventHandler {
     }
 
     private static void onCompositeRendererRenderBefore(IrisCompositePassRenderingEvent.BeforePassRender event) {
+        org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] BEFORE pass={}", event.getPassName());
         if (!IrisShaderCompatUtils.shouldApplySuperResolutionChanges()) {
+            org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] skip: shouldApply=false");
             return;
         }
         if (event.getCompositeRenderer() == null) {
+            org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] skip: renderer=null");
             return;
         }
         if (IrisShaderCompatUtils.getCurrentConfig().isEmpty()) {
+            org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] skip: config/profile empty");
             return;
         }
         SRShaderCompatData.WorldProfile config = IrisShaderCompatUtils.getCurrentConfig().get();
         if (!config.enabled || !config.upscale.enabled) {
+            org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] skip: config/upscale disabled");
             return;
         }
         if (Iris.getPipelineManager().getPipeline().isEmpty()) {
+            org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] skip: pipeline empty");
             return;
         }
         if (config.upscale.trigger.order != SRShaderCompatData.PipelineTrigger.Order.BEFORE) {
+            org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] skip: order != BEFORE");
             return;
         }
         String targetPassName = config.upscale.trigger.passName;
+        org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] trigger.target pass={}", targetPassName);
         String currentPassName = event.getPassName();
         if (!targetPassName.equals(currentPassName)) {
             return;
@@ -127,7 +144,8 @@ public class IrisShaderCompatEventHandler {
                                 )
                         ).isDestroyed()) {
                     if (Iris.getPipelineManager().getPipeline().isPresent()) {
-                        IrisShaderCompatUpscaleDispatcher.dispatchUpscale(event.getCompositeRenderer(), event.getCompositePass());
+                        org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] MATCH -> dispatchUpscale");
+            IrisShaderCompatUpscaleDispatcher.dispatchUpscale(event.getCompositeRenderer(), event.getCompositePass());
                     }
                 }
             }

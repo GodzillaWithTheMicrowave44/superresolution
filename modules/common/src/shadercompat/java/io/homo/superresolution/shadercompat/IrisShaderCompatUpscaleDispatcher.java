@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Super Resolution
  * Copyright (c) 2025-2026. 187J3X1-114514
  *
@@ -377,7 +377,7 @@ public class IrisShaderCompatUpscaleDispatcher {
     }
 
     #if MC_VER == MC_26_3 && IS_VULKAN == 1
-    // 直接录制原生命令会绕过 Iris 的 execute 同步钩子。
+    // ç›´æŽ¥å½•åˆ¶åŽŸç”Ÿå‘½ä»¤ä¼šç»•è¿‡ Iris çš„ execute åŒæ­¥é’©å­ã€‚
     private static void syncIrisForExternalCommands() {
         RenderBackend backend = Iris.getRenderBackend();
         if (backend instanceof VulkanRenderBackend vulkanBackend) {
@@ -392,6 +392,7 @@ public class IrisShaderCompatUpscaleDispatcher {
     #endif
 
     private static void dispatchConfiguredUpscale(ICompositeRendererAccessor compositeRenderer, NamedCompositePass pass) {
+        org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] DISPATCH enter screen={}x{} render={}x{} algo={}", RenderHandlerManager.getScreenWidth(), RenderHandlerManager.getScreenHeight(), RenderHandlerManager.getRenderWidth(), RenderHandlerManager.getRenderHeight(), SuperResolution.getCurrentAlgorithm() != null ? SuperResolution.getCurrentAlgorithm().getClass().getSimpleName() : "null");
         SuperResolution.resizeAlgorithmIfChanged(
                 RenderHandlerManager.getScreenWidth(),
                 RenderHandlerManager.getScreenHeight()
@@ -408,7 +409,7 @@ public class IrisShaderCompatUpscaleDispatcher {
         AbstractAlgorithm algorithm = SuperResolution.getCurrentAlgorithm();
         AlgorithmDescription<?> description = SuperResolution.algorithmDescription;
 
-        // 仅帧生成模式（None 算法）：不做超分，仅向 SR 提供 color/depth/motion vectors/exposure 输入
+        // ä»…å¸§ç”Ÿæˆæ¨¡å¼ï¼ˆNone ç®—æ³•ï¼‰ï¼šä¸åšè¶…åˆ†ï¼Œä»…å‘ SR æä¾› color/depth/motion vectors/exposure è¾“å…¥
         boolean frameGenOnly = currentConfig.supportsFrameGenerationOnly && AlgorithmDescriptions.NONE.equals(description);
 
         boolean needUpdate = false;
@@ -439,9 +440,9 @@ public class IrisShaderCompatUpscaleDispatcher {
         }
 
         /*
-        检查+初始化超分输入配置
-        createForInput使用getIrisTexture方法会从Iris拿到纹理然后从纹理ID创建超分自己的ITexture对象
-        updateTexture内部会把Iris纹理复制到内部纹理，便于读写（其实只有读）
+        æ£€æŸ¥+åˆå§‹åŒ–è¶…åˆ†è¾“å…¥é…ç½®
+        createForInputä½¿ç”¨getIrisTextureæ–¹æ³•ä¼šä»ŽIrisæ‹¿åˆ°çº¹ç†ç„¶åŽä»Žçº¹ç†IDåˆ›å»ºè¶…åˆ†è‡ªå·±çš„ITextureå¯¹è±¡
+        updateTextureå†…éƒ¨ä¼šæŠŠIrisçº¹ç†å¤åˆ¶åˆ°å†…éƒ¨çº¹ç†ï¼Œä¾¿äºŽè¯»å†™ï¼ˆå…¶å®žåªæœ‰è¯»ï¼‰
          */
         SRShaderCompatData.InputTexture colorConfig;
         SRShaderCompatData.InputTexture depthConfig;
@@ -616,7 +617,7 @@ public class IrisShaderCompatUpscaleDispatcher {
         ) ? exposureTexture.getAlgorithmTexture(needsPreProcessExposure) : null;
 
         /*
-        升采样阶段开始
+        å‡é‡‡æ ·é˜¶æ®µå¼€å§‹
          */
         AlgorithmManager.update();
         Vector2f rawJitter = getJitterOffset();
@@ -678,8 +679,9 @@ public class IrisShaderCompatUpscaleDispatcher {
             );
         }
         /*
-        升采样阶段结束
+        å‡é‡‡æ ·é˜¶æ®µç»“æŸ
          */
+        org.slf4j.LoggerFactory.getLogger("SRD").info("[SRD] DISPATCH dispatched={} outputRegion={}x{}", dispatched, outputRegion[2], outputRegion[3]);
         if (!frameGenOnly && dispatched) {
             #if IS_VULKAN == 0
             GlDebug.pushGroup(64108436, "SRUpscale-CopyResult");
