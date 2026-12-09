@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Super Resolution
  * Copyright (c) 2025-2026. 187J3X1-114514
  *
